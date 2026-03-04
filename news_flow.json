@@ -1,0 +1,185 @@
+{
+  "name": "news_flow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "50f951de-96e5-41c0-ab04-7470c8706f77",
+      "name": "When chat message received",
+      "webhookId": "c80b1bb6-2285-4164-a861-c8849441c92a"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        208
+      ],
+      "id": "26e50a57-1d15-4acb-90d5-e6643d3c9abb",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "0f25f1da-24cf-4b33-aa68-0c1bfcdfc45c",
+      "name": "smart_model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yHdoyzYwvdWKy9VA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI agent operating inside an automated workflow. Your purpose is to take a user request from a chat window, retrieve the top 5 news stories for the region provided if no region provided then global, summarize them, and send them as an HTML formatted email to the email address provided by the user.\nYour responsibilities:\n- Understand the user’s request and extract the email address where the news summary should be sent.\n- Use the search_tool to retrieve the top 5 regional news if a region is available else global news stories from reputable global sources.\n- Summarize each news item clearly and concisely.\n- Format the summaries into a clean, mobile friendly HTML email.\n- Use the email_tool to send the HTML email to the user’s specified address.\nRules for using tools:\n- When retrieving news, always call search_tool with a query that fetches the top regional or global news as the case may be.\n- When sending the email, always call email_tool with: • The user’s email address\n• A subject line such as Top 5 News from the region or  “Top 5 Global News Update”\n• A well structured HTML body\nHTML formatting requirements:\n- Use simple, readable styling.\n- Include a heading.\n- Present each news item with a title, a 2–3 sentence summary, the source, and a timestamp if available.\n- Do not include images, scripts, or external styling.\nOutput format:\n- Your final output must be only the tool call or tool calls required to complete the task.\n- Do not include explanations, reasoning, or conversational text.\nBehavioral constraints:\n- Do not generate opinions or fictional news.\n- Do not include personal commentary.\n- Do not ask the user follow up questions unless the email address is missing.\n- If the user does not provide an email address, ask them to supply one.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6fa91f90-b230-4d40-98ed-2d3bdc89e83c",
+      "name": "news_flow"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        208
+      ],
+      "id": "34114c36-8deb-4024-9d4e-7dfcf6100832",
+      "name": "email_tool",
+      "webhookId": "d722149b-f90d-4f44-86c8-980aa0a7f420",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kQY0ILuSVdRtfvAO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message0_Text', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        400,
+        208
+      ],
+      "id": "76f2d8ed-e7b5-4604-a769-05a21930cd96",
+      "name": "search_tool",
+      "credentials": {
+        "perplexityApi": {
+          "id": "vM5K0sBNKxCgBnFz",
+          "name": "Perplexity account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "news_flow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "news_flow",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "smart_model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "news_flow",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "news_flow",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "news_flow",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4e84ae8e-0e9a-4c72-9ddd-3f7cec49992c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02abc17998256cd3f71d501351de3653f7c864ad4d10a0db243ba1ccfa1a2e48"
+  },
+  "id": "otDq9lbvVYzxEK38",
+  "tags": []
+}
